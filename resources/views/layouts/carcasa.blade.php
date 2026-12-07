@@ -78,56 +78,9 @@
             <main>
                 @yield('content') {{-- Contenido principal --}}
             </main>
-            {{-- Modales --}}
-            @include('modals.password.editpass')
         </div>
     </div>
     </div>
-
-    <script>
-        document.getElementById("editPasswordForm").addEventListener("submit", function(event) {
-            let pass1 = document.getElementById("passwnew").value;
-            let pass2 = document.getElementById("passwnewup").value;
-            let errorNew = document.getElementById("passnewError");
-            let errorConfirm = document.getElementById("passnewupError");
-            let errorGeneral = document.getElementById("passwordError");
-
-            // Reiniciar mensajes de error y ocultarlos
-            errorNew.textContent = "";
-            errorConfirm.textContent = "";
-            errorGeneral.textContent = "";
-            errorNew.style.display = "none";
-            errorConfirm.style.display = "none";
-            errorGeneral.style.display = "none";
-
-            let isValid = true;
-
-            // Validar mínimo 8 caracteres
-            if (pass1.length < 8) {
-                errorNew.textContent = "La contraseña debe tener mínimo 8 caracteres.";
-                errorNew.style.display = "block"; // Mostrar mensaje
-                isValid = false;
-            }
-
-            if (pass2.length < 8) {
-                errorConfirm.textContent = "La confirmación de contraseña debe tener mínimo 8 caracteres.";
-                errorConfirm.style.display = "block"; // Mostrar mensaje
-                isValid = false;
-            }
-
-            // Validar que las contraseñas coincidan
-            if (pass1 !== pass2) {
-                errorGeneral.textContent = "Las contraseñas no coinciden.";
-                errorGeneral.style.display = "block"; // Mostrar mensaje
-                isValid = false;
-            }
-
-            // Si hay errores, evitar el envío del formulario
-            if (!isValid) {
-                event.preventDefault();
-            }
-        });
-    </script>
 
     {{-- JQUERY --}}
     <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="

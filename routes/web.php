@@ -19,28 +19,24 @@ use App\Http\Controllers\OpagoController;
 use App\Http\Controllers\RentaController;
 use App\Http\Controllers\TallerController;
 use App\Http\Controllers\TarjetonController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\MicrosoftLoginController;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 
 Route::get('/', function () {
-    return view('auth.login');
+    return redirect()->route('login');
 });
 
-Auth::routes(
-    [
-        'register' => false, // Registration Routes...
-        // Sin recuperación por correo: la contraseña se cambia dentro del sistema o la restablece el administrador
-        'reset' => false, // Password Reset Routes...
-        /*'verify' => false, // Email Verification Routes...*/
-    ]
-);
+// Acceso solo con Microsoft Entra ID: sin login con contraseña, registro, recuperación ni cambio de contraseña
+Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::controller(MicrosoftLoginController::class)->middleware('guest')->group(function () {
+    Route::get('/login/microsoft', 'redirigir')->name('loginMicrosoft');
+    Route::get('/login/microsoft/callback', 'callback')->name('callbackMicrosoft');
+});
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-
-Route::controller(UserController::class)->group(function () {
-    Route::post('/user/updatepassword', 'actUser')->name('actUser')->middleware('auth');
-});
 
 Route::get('/exportar-reporte-general', function () {
     $fecha = date('Y-m-d');

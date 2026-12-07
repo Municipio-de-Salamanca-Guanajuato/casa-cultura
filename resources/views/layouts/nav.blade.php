@@ -48,10 +48,8 @@
                 </a>
 
                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                    <!-- Opción para editar contraseña -->
-                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editPassword">
-                        Cambiar Contraseña
-                    </a>
+                    <!-- La contraseña se maneja en Microsoft; aquí solo se muestra el rol -->
+                    <span class="dropdown-item-text small text-muted">{{ Auth::user()->nombreRol() }}</span>
 
                     <hr class="dropdown-divider" />
 

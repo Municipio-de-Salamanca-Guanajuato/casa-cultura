@@ -35,9 +35,12 @@ return [
         ],
     ],
 
-    'recaptcha' => [
-        'site_key' => env('RECAPTCHA_SITE_KEY'),
-        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+    // Inicio de sesión con Microsoft Entra ID (app registrada como Single tenant)
+    'microsoft' => [
+        'tenant_id' => env('MICROSOFT_TENANT_ID'),
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'timeout' => (int) env('MICROSOFT_TIMEOUT', 10),
     ],
 
 ];
