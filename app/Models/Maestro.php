@@ -2,10 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraBitacora;
 use Illuminate\Database\Eloquent\Model;
 
 class Maestro extends Model
 {
+    use RegistraBitacora;
+
+    protected string $bitacoraModulo = 'Maestros';
+    protected array $bitacoraCampos = ['nombre_comp' => 'Nombre', 'telefono' => 'Teléfono', 'estatus' => 'Estatus'];
+
+    public function descripcionBitacora(): string
+    {
+        return (string) $this->nombre_comp;
+    }
     protected $table = 'maestros';
     protected $primaryKey = 'idmaestro';
 

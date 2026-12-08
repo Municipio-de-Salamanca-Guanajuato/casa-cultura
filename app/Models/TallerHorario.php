@@ -7,6 +7,30 @@ use Illuminate\Support\Facades\DB;
 
 class TallerHorario extends Model
 {
+    use \App\Models\Concerns\RegistraBitacora;
+
+    protected string $bitacoraModulo = 'Talleres';
+    protected array $bitacoraIgnorar = ['idtaller'];
+    protected array $bitacoraCampos = ['idaula' => 'Aula', 'dia' => 'Día', 'hora_inicio' => 'Hora inicio', 'hora_fin' => 'Hora fin', 'estatus' => 'Estatus'];
+    protected array $bitacoraAcciones = ['created' => 'Agregó horario', 'editado' => 'Editó horario', 'baja' => 'Quitó horario', 'alta' => 'Reactivó horario', 'deleted' => 'Eliminó horario'];
+
+    public function descripcionBitacora(): string
+    {
+        return 'Horario de ' . (Taller::find($this->idtaller)?->nametaller ?? 'taller #' . $this->idtaller) . ': '
+            . (self::DIAS[(int) $this->dia] ?? 'Día ' . $this->dia) . ' '
+            . substr((string) $this->hora_inicio, 0, 5) . ' a ' . substr((string) $this->hora_fin, 0, 5)
+            . ' · ' . ($this->valorBitacora('idaula', $this->idaula) ?? 'Aula #' . $this->idaula);
+    }
+
+    protected function valorBitacora(string $campo, $valor): ?string
+    {
+        return match ($campo) {
+            'dia' => self::DIAS[(int) $valor] ?? null,
+            'idaula' => Aula::find($valor)?->nombre,
+            'hora_inicio', 'hora_fin' => substr((string) $valor, 0, 5),
+            default => null,
+        };
+    }
     protected $table = 'taller_horarios';
     protected $primaryKey = 'idhorario';
 

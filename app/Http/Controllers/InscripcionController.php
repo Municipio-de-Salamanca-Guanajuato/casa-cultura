@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Alumno;
+use App\Models\Bitacora;
 use App\Models\Inscripcion;
 use App\Models\Opago;
 use App\Models\Taller;
@@ -654,6 +655,16 @@ class InscripcionController extends Controller
             DB::commit();
 
             Log::info('Baja masiva inscripciones', ['ids' => $ids->toArray(), 'user_id' => auth()->id()]);
+
+            // El update() masivo no pasa por el modelo: se registra a mano, un renglón por inscripción
+            $bajas = DB::table('inscripciones as i')
+                ->join('alumnos as a', 'a.idalumno', '=', 'i.idalumno')
+                ->join('talleres as t', 't.idtaller', '=', 'i.idtaller')
+                ->whereIn('i.idinscripcion', $ids)
+                ->selectRaw("CONCAT(a.name,' ',a.apellidop,' ',a.apellidom,' en ',t.nametaller) AS texto")
+                ->pluck('texto');
+            Bitacora::registrar('Inscripciones', 'Baja masiva', $ids->count() . ' inscripción(es) de talleres terminados y pagados', null,
+                $bajas->map(fn ($texto) => ['campo' => $texto, 'antes' => 'Activo', 'despues' => 'Inactivo'])->values()->all());
 
             return response()->json([
                 'message' => 'Inscripciones dadas de baja correctamente.',

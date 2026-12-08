@@ -2,10 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraBitacora;
 use Illuminate\Database\Eloquent\Model;
 
 class Edificio extends Model
 {
+    use RegistraBitacora;
+
+    protected string $bitacoraModulo = 'Edificios';
+    protected array $bitacoraCampos = ['nombre' => 'Nombre', 'estatus' => 'Estatus'];
+
+    public function descripcionBitacora(): string
+    {
+        return (string) $this->nombre;
+    }
     protected $table = 'edificios';
     protected $primaryKey = 'idedificio';
 

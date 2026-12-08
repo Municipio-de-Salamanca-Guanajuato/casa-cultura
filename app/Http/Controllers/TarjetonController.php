@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Bitacora;
 use App\Models\Concepto;
 use App\Models\Inscripcion;
 use App\Models\Opago;
@@ -91,6 +92,8 @@ class TarjetonController extends Controller
 
         $pdf = Pdf::loadView('pdf.tarjeton', compact('inscripcion', 'mesesPagados', 'horario', 'tamHorario'))
             ->setPaper('a4', 'landscape');
+
+        Bitacora::registrar('Inscripciones', 'Descargó', 'Tarjetón de ' . $inscripcion->descripcionBitacora(), $inscripcion->idinscripcion);
 
         return $pdf->stream('tarjeton.pdf');
     }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Models\Aula;
+use App\Models\Bitacora;
 use App\Models\Edificio;
 use App\Models\Maestro;
 use App\Models\Taller;
@@ -444,6 +445,10 @@ class TallerController extends Controller
 
             Log::info('Baja masiva de talleres terminados', ['ids' => $talleres->pluck('idtaller')->all(), 'user_id' => auth()->id()]);
 
+            // El update() masivo no pasa por el modelo: se registra a mano, un renglón por taller
+            Bitacora::registrar('Talleres', 'Baja masiva', $talleres->count() . ' taller(es) terminado(s) sin inscritos', null,
+                $talleres->map(fn ($t) => ['campo' => $t->nametaller, 'antes' => 'Activo', 'despues' => 'Inactivo'])->values()->all());
+
             session()->flash('status', 'Se dieron de baja ' . $talleres->count() . ' taller(es) terminado(s): '
                 . $talleres->pluck('nametaller')->implode(', ') . '.');
 
@@ -474,6 +479,9 @@ class TallerController extends Controller
 
         $export = new \App\Exports\HorariosExport($fechaIni, $fechaFin, $request->filled('idtaller') ? (int) $request->idtaller : null);
         $libro = $export->crear();
+
+        Bitacora::registrar('Talleres', 'Descargó', 'Excel de horarios del ' . Carbon::parse($fechaIni)->format('d/m/Y') . ' al ' . Carbon::parse($fechaFin)->format('d/m/Y')
+            . ($request->filled('idtaller') ? ' · ' . (Taller::find($request->idtaller)?->nametaller ?? '') : ' · todos los talleres'));
 
         return response()->streamDownload(function () use ($libro) {
             (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($libro))->save('php://output');

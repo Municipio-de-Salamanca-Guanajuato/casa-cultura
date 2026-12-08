@@ -2,10 +2,25 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraBitacora;
 use Illuminate\Database\Eloquent\Model;
 
 class Aula extends Model
 {
+    use RegistraBitacora;
+
+    protected string $bitacoraModulo = 'Aulas';
+    protected array $bitacoraCampos = ['idedificio' => 'Edificio', 'nombre' => 'Nombre', 'estatus' => 'Estatus'];
+
+    public function descripcionBitacora(): string
+    {
+        return $this->nombre . ' (' . (Edificio::find($this->idedificio)?->nombre ?? 'sin edificio') . ')';
+    }
+
+    protected function valorBitacora(string $campo, $valor): ?string
+    {
+        return $campo === 'idedificio' ? Edificio::find($valor)?->nombre : null;
+    }
     protected $table = 'aulas';
     protected $primaryKey = 'idaula';
 

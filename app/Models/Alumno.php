@@ -3,10 +3,30 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use App\Models\Concerns\RegistraBitacora;
 use Illuminate\Database\Eloquent\Model;
 
 class alumno extends Model
 {
+    use RegistraBitacora;
+
+    protected string $bitacoraModulo = 'Alumnos';
+    protected array $bitacoraCampos = [
+        'name' => 'Nombre',
+        'apellidop' => 'Apellido paterno',
+        'apellidom' => 'Apellido materno',
+        'curp' => 'CURP',
+        'direccion' => 'Dirección',
+        'telefono' => 'Teléfono',
+        'estatus' => 'Estatus',
+        'nombretutor' => 'Nombre del tutor',
+        'telefonotutor' => 'Teléfono del tutor',
+    ];
+
+    public function descripcionBitacora(): string
+    {
+        return trim("{$this->name} {$this->apellidop} {$this->apellidom}") . " ({$this->curp})";
+    }
     protected $table = 'alumnos';
     protected $primaryKey = 'idalumno';
 

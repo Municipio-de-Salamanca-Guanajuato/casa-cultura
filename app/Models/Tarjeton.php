@@ -2,10 +2,27 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraBitacora;
 use Illuminate\Database\Eloquent\Model;
 
 class Tarjeton extends Model
 {
+    use RegistraBitacora;
+
+    protected string $bitacoraModulo = 'Reposición de tarjetón';
+    protected array $bitacoraIgnorar = ['idopago'];
+    protected array $bitacoraCampos = ['idinscripcion' => 'Inscripción', 'estatus' => 'Estatus'];
+    protected array $bitacoraAcciones = ['created' => 'Solicitó reposición'];
+
+    public function descripcionBitacora(): string
+    {
+        return Inscripcion::find($this->idinscripcion)?->descripcionBitacora() ?? 'Inscripción #' . $this->idinscripcion;
+    }
+
+    protected function valorBitacora(string $campo, $valor): ?string
+    {
+        return $campo === 'idinscripcion' ? Inscripcion::find($valor)?->descripcionBitacora() : null;
+    }
     protected $table = 'tarjetones';
 
     protected $primaryKey = 'idtarjeton';

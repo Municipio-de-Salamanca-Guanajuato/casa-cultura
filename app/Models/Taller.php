@@ -2,10 +2,33 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RegistraBitacora;
 use Illuminate\Database\Eloquent\Model;
 
 class taller extends Model
 {
+    use RegistraBitacora;
+
+    protected string $bitacoraModulo = 'Talleres';
+    // "disponibles" cambia solo al inscribir o dar de baja (eso ya queda en Inscripciones); idmaestro se ve en "maestro"
+    protected array $bitacoraIgnorar = ['disponibles', 'idmaestro'];
+    protected array $bitacoraCampos = [
+        'nametaller' => 'Nombre',
+        'maestro' => 'Maestro',
+        'fechainicio' => 'Fecha inicio',
+        'fechafin' => 'Fecha fin',
+        'cupo' => 'Cupo',
+        'inscripcion' => 'Costo de inscripción',
+        'mensualidad' => 'Mensualidad',
+        'edad_min' => 'Edad mínima',
+        'edad_max' => 'Edad máxima',
+        'estatus' => 'Estatus',
+    ];
+
+    public function descripcionBitacora(): string
+    {
+        return (string) $this->nametaller;
+    }
     protected $table = 'talleres';
 
     protected $primaryKey = 'idtaller';

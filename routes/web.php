@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminOpagoController;
 use App\Http\Controllers\AjaxController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\AulaController;
+use App\Http\Controllers\BitacoraController;
 use App\Http\Controllers\CiudadanoController;
 use App\Http\Controllers\ConceptoController;
 use App\Http\Controllers\ConceptoXRentaController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\TallerController;
 use App\Http\Controllers\TarjetonController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\MicrosoftLoginController;
+use App\Models\Bitacora;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -38,13 +40,21 @@ Route::controller(MicrosoftLoginController::class)->middleware('guest')->group(f
 
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
+// Bitácora de movimientos: solo SuperAdmin
+Route::controller(BitacoraController::class)->middleware(['auth', 'superadmin'])->group(function () {
+    Route::get('/bitacora', 'index')->name('bitacora');
+    Route::get('/bitacora/datos', 'datos')->name('bitacoraDatos');
+});
+
 Route::get('/exportar-reporte-general', function () {
     $fecha = date('Y-m-d');
+    Bitacora::registrar('Alumnos', 'Descargó', 'Reporte general de alumnos (Excel)');
     return Excel::download(new ReporteGeneralAlumnosExport, "ReporteGeneral-{$fecha}.xlsx");
 })->middleware('auth');
 
 Route::get('/exportar-pase-lista/{idtaller}/{nametaller}', function ($idtaller, $nametaller) {
     $fecha = date('Y-m-d'); // Obtener la fecha actual en formato YYYY-MM-DD
+    Bitacora::registrar('Talleres', 'Descargó', "Pase de lista de {$nametaller} (Excel)", (int) $idtaller);
     return Excel::download(new PaseListaExport($idtaller, $nametaller), "PaseLista-{$nametaller}-({$fecha}).xlsx");
 })->middleware('auth');
 
